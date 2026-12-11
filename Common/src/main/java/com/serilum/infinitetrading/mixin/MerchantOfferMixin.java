@@ -1,6 +1,6 @@
 package com.serilum.infinitetrading.mixin;
 
-import com.natamus.collective.functions.EntityFunctions;
+import com.serilum.collective.functions.EntityFunctions;
 import com.serilum.infinitetrading.config.ConfigHandler;
 import com.serilum.infinitetrading.util.MerchantOfferAccess;
 import com.serilum.infinitetrading.util.Util;
