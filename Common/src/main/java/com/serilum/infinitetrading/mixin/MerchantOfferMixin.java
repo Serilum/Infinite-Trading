@@ -9,6 +9,7 @@ import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = MerchantOffer.class, priority = 1001)
 public class MerchantOfferMixin implements MerchantOfferAccess {
 	@Shadow private int uses;
-	@Shadow @Final private int maxUses;
+	@Shadow @Final @Mutable private int maxUses;
 	@Shadow private int demand;
 
 	@Unique
@@ -38,6 +39,11 @@ public class MerchantOfferMixin implements MerchantOfferAccess {
 	@Override
 	public void infiniteTrading_setUses(int uses) {
 		this.uses = uses;
+	}
+
+	@Override
+	public void infiniteTrading$setMaxUses(int maxUses) {
+		this.maxUses = maxUses;
 	}
 
 	@Unique
@@ -69,7 +75,7 @@ public class MerchantOfferMixin implements MerchantOfferAccess {
 		}
 
 		int vanillaUses = Math.min(this.uses, this.maxUses);
-		this.demand = this.demand + vanillaUses - (this.maxUses - vanillaUses);
+		this.demand = Util.getUpdatedDemand(this.demand, vanillaUses, this.maxUses);
 		ci.cancel();
 	}
 
