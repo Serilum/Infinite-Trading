@@ -50,36 +50,88 @@ public class Util {
 		return false;
 	}
 
-	public static int getUsesAsSeenByPlayer(ServerPlayer serverPlayer, MerchantOffer offer) {
-		if (hasReachedTradeLimit(offer)) {
-			return offer.getMaxUses();
+	public static int getMaxUsesAsSeenByPlayer(MerchantOffer offer) {
+		if (hasTradeLimit()) {
+			return getTradeLimit(offer);
 		}
 
-		if (TradeLoops.isLimitedForPlayer(serverPlayer, offer)) {
-			return Math.min(TradeLoops.getLimitedUses(serverPlayer, offer), offer.getMaxUses());
+		return Integer.MAX_VALUE;
+	}
+
+	public static MerchantOffer getOfferAsSeenByPlayer(ServerPlayer serverPlayer, MerchantOffer offer) {
+		MerchantOffer offerCopy = new MerchantOffer(offer.createTag());
+
+		Merchant owner = ((MerchantOfferAccess) offer).infiniteTrading_getMerchantOfferOwner();
+		if (owner == null || !hasInfiniteTrades(owner)) {
+			return offerCopy;
 		}
 
-		if (!hasTradeLimit()) {
-			return 0;
+		if (!hasReachedTradeLimit(offer) && TradeLoops.isLimitedForPlayer(serverPlayer, offer)) {
+			((MerchantOfferAccess) offerCopy).infiniteTrading_setUses(Math.min(TradeLoops.getLimitedUses(serverPlayer, offer), offer.getMaxUses()));
+			return offerCopy;
 		}
 
-		int scaledUses = (int)Math.floor((double)offer.getUses() * offer.getMaxUses() / getTradeLimit(offer));
-		return Math.min(scaledUses, offer.getMaxUses() - 1);
+		((MerchantOfferAccess) offerCopy).infiniteTrading$setMaxUses(getMaxUsesAsSeenByPlayer(offer));
+		return offerCopy;
 	}
 
 	public static MerchantOffers getOffersAsSeenByPlayer(ServerPlayer serverPlayer, MerchantOffers offers) {
 		MerchantOffers offersAsSeenByPlayer = new MerchantOffers();
 		for (MerchantOffer offer : offers) {
-			MerchantOffer offerCopy = new MerchantOffer(offer.createTag());
-
-			Merchant owner = ((MerchantOfferAccess) offer).infiniteTrading_getMerchantOfferOwner();
-			if (owner != null && hasInfiniteTrades(owner)) {
-				((MerchantOfferAccess) offerCopy).infiniteTrading_setUses(getUsesAsSeenByPlayer(serverPlayer, offer));
-			}
-
-			offersAsSeenByPlayer.add(offerCopy);
+			offersAsSeenByPlayer.add(getOfferAsSeenByPlayer(serverPlayer, offer));
 		}
 		return offersAsSeenByPlayer;
+	}
+
+	public static MerchantOffers copyOffers(MerchantOffers offers) {
+		MerchantOffers offersCopy = new MerchantOffers();
+
+		for (MerchantOffer offer : offers) {
+			offersCopy.add(new MerchantOffer(offer.createTag()));
+		}
+
+		return offersCopy;
+	}
+
+	public static boolean isShownAsOnClient(MerchantOffers offersAsSeenByPlayer, MerchantOffers offersOnClient) {
+		for (int i = 0; i < offersAsSeenByPlayer.size(); i++) {
+			MerchantOffer offerAsSeen = offersAsSeenByPlayer.get(i);
+			MerchantOffer offerOnClient = offersOnClient.get(i);
+			if (offerAsSeen.getUses() != offerOnClient.getUses() || offerAsSeen.getMaxUses() != offerOnClient.getMaxUses()) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	public static void updateOffersOnClient(ServerPlayer serverPlayer, Merchant merchant, MerchantOffer tradedOffer) {
+		MerchantOffers offers = merchant.getOffers();
+		MerchantOffers offersOnClient = ((ServerPlayerAccess) serverPlayer).infiniteTrading$getOffersOnClient(serverPlayer.containerMenu.containerId);
+		int tradedOfferIndex = offers.indexOf(tradedOffer);
+		if (offersOnClient == null || offersOnClient.size() != offers.size() || tradedOfferIndex < 0) {
+			syncMerchantOffersToClient(serverPlayer, merchant);
+			return;
+		}
+
+		offersOnClient.get(tradedOfferIndex).increaseUses();
+		if (!isShownAsOnClient(getOffersAsSeenByPlayer(serverPlayer, offers), offersOnClient)) {
+			syncMerchantOffersToClient(serverPlayer, merchant);
+		}
+	}
+
+	public static void repairMaxUsesSavedByVersion4(MerchantOffer offer) {
+		// Older versions saved maxUses as Integer.MAX_VALUE
+		if (offer.getMaxUses() != Integer.MAX_VALUE) {
+			return;
+		}
+
+		((MerchantOfferAccess) offer).infiniteTrading$setMaxUses(12);
+	}
+
+	public static int getUpdatedDemand(int demand, int uses, int maxUses) {
+		long updatedDemand = (long)demand + uses - ((long)maxUses - uses);
+		return (int)Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, updatedDemand));
 	}
 
 	public static void syncMerchantOffersToClient(ServerPlayer serverPlayer, Merchant merchant) {
