@@ -25,6 +25,7 @@ public class AbstractVillagerMixin {
 		boolean resetDemand = ConfigHandler.removeTradeDemand && Util.hasInfiniteTrades(abstractVillager);
 		for (MerchantOffer offer : offers) {
 			((MerchantOfferAccess) offer).infiniteTrading_setMerchantOfferOwner(abstractVillager);
+			Util.repairMaxUsesSavedByVersion4(offer);
 
 			if (resetDemand) {
 				EntityFunctions.resetMerchantOfferDemand(offer);
