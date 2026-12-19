@@ -38,6 +38,6 @@ public class MerchantResultSlotMixin {
 
 		TradeLoops.recordTrade(serverPlayer, offer);
 
-		Util.syncMerchantOffersToClient(serverPlayer, this.merchant);
+		Util.updateOffersOnClient(serverPlayer, this.merchant, offer);
 	}
 }

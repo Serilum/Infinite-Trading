@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "infinitetrading",
-  "version": "6.0",
+  "version": "6.1",
 
   "name": "Infinite Trading",
   "description": "Prevents villager and wandering trader trades from locking up, making them be always available.",
@@ -26,7 +26,7 @@
     "fabric-api": "*",
     "minecraft": ">=26.3",
     "java": ">=25",
-    "collective": ">=8.58"
+    "collective": ">=9.4"
   },
 
   "custom": {
@@ -44,10 +44,10 @@
 	  "If you would like to contribute too, check out https://serilum.com/donate",
 	  " ",
 	  "Membership sponsors:",
-	  " AnyankaT",
 	  " aternosorg",
 	  " Cherriesaurus",
 	  " Linda Jansen",
+	  " losivart",
 	  " MWS",
 	  " Tyler Behl"
   ]
