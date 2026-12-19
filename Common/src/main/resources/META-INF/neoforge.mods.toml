@@ -6,7 +6,7 @@ logoFile="icon.png"
 
 [[mods]]
 modId="infinitetrading"
-version="6.0"
+version="6.1"
 displayName="Infinite Trading"
 displayURL="https://serilum.com/mod/infinite-trading"
 authors="Serilum"
@@ -14,7 +14,7 @@ description='''Prevents villager and wandering trader trades from locking up, ma
 '''
 credits='''Thank you very much to my Membership sponsors for supporting the development of this mod:  
 
-AnyankaT, aternosorg, Cherriesaurus, Linda Jansen, MWS, Tyler Behl   
+aternosorg, Cherriesaurus, Linda Jansen, losivart, MWS, Tyler Behl   
 
 If you would like to contribute too, check out https://serilum.com/donate Appreciate it! <3   
 '''
@@ -22,7 +22,7 @@ If you would like to contribute too, check out https://serilum.com/donate Apprec
 [[dependencies.infinitetrading]]
     modId="collective"
     type="required"
-    versionRange="[8.67,)"
+    versionRange="[9.4,)"
     ordering="NONE"
     side="BOTH"
 
